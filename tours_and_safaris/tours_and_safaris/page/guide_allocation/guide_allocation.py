@@ -118,6 +118,7 @@ def get_tasks_for_week(week_start, week_end):
             t.custom_customer_groups,
             t.custom_group_name,
             t.custom_group_index,
+            t.description,
             t.parent_task,
             t.exp_start_date,
             t.exp_end_date,
@@ -886,6 +887,8 @@ def split_customer_groups(customer_name, total_people, number_of_groups, week_st
                     subtask.exp_end_date = parent_doc.exp_end_date or parent_doc.exp_start_date
                     subtask.custom_customer_name = parent_doc.custom_customer_name
                     subtask.color =parent_doc.color
+                    # Keeps an "Other" activity's written description on each group
+                    subtask.description = parent_doc.description
                     subtask.custom_no_of_people = group['people_count']
                     subtask.custom_group_name = group['group_name']
                     subtask.custom_group_index = group['group_index']
@@ -1039,7 +1042,7 @@ def delete_customer_group_splitting(customer_name, week_start_date, task_names=N
 def create_multiactivity_task(customer, activity_type, start_date, end_date,
                                custom_customer_name=None, custom_no_of_people=None, project=None,
                                session_period=None, arrival_time=None,
-                               parent_task=None, group_name=None, group_index=None):
+                               parent_task=None, group_name=None, group_index=None, description=None):
     """Create an activity Task from the planner. With parent_task and group_name it is for
     one split group only: a sub-task of that activity, like the ones a split creates."""
     frappe.logger().info({
@@ -1076,6 +1079,10 @@ def create_multiactivity_task(customer, activity_type, start_date, end_date,
 
     if arrival_time:
         task.custom_arrival_time = arrival_time
+
+    # "Other" activities: what the activity actually is (the planner shows it as the name)
+    if description:
+        task.description = description
 
     if parent_task and group_name:
         parent = frappe.get_doc("Task", parent_task)
